@@ -90,7 +90,6 @@ if page == "แดชบอร์ดภาพรวม":
 
     st.subheader("จำนวนจุดเสี่ยงแยกตามสถานะ")
 
-    # ย่อชื่อสถานะให้สั้นลง จะได้วางตรงแนวนอนไม่เบียดกัน
     short_labels = {
         "แก้ไขแล้วเสร็จ": "แก้ไขแล้วเสร็จ",
         "แก้ไขแล้วเสร็จบางส่วน": "เสร็จบางส่วน",
@@ -101,9 +100,12 @@ if page == "แดชบอร์ดภาพรวม":
 
     status_counts = filtered_df["status_detail"].value_counts().reset_index()
     status_counts.columns = ["status_detail", "count"]
-    status_counts["short_name"] = status_counts["status_detail"].map(short_labels).fillna(status_counts["status_detail"])
+    status_counts["short_name"] = (
+        status_counts["status_detail"]
+        .map(short_labels)
+        .fillna(status_counts["status_detail"])
+    )
 
-    # โทนสี Cyberpunk / Neon
     color_scale = alt.Scale(
         domain=[
             "แก้ไขแล้วเสร็จ",
@@ -121,38 +123,44 @@ if page == "แดชบอร์ดภาพรวม":
         .encode(
             x=alt.X(
                 "short_name:N",
-                title="สถานะ",
+                title="สถานะการแก้ไข",
                 sort="-y",
                 axis=alt.Axis(
-                    labelAngle=0,        # ปรับเป็น 0 ให้ตัวหนังสือตรง ไม่เอียง
+                    labelAngle=0,
                     labelLimit=300,
-                    labelFontSize=17,    # ขนาดตัวหนังสือใต้แท่ง
-                    titleFontSize=19,
-                    titlePadding=15,
+                    labelPadding=12,
+                    labelFontSize=20,
+                    labelColor="#ffffff",
+                    titleFontSize=22,
+                    titleFontWeight="bold",
+                    titleColor="#fee440",
+                    titlePadding=25,
                 ),
             ),
             y=alt.Y(
                 "count:Q",
                 title="จำนวนจุดเสี่ยง",
                 axis=alt.Axis(
-                    labelFontSize=16,
-                    titleFontSize=18,
-                    titlePadding=15,
+                    labelFontSize=18,
+                    labelColor="#ffffff",
+                    titleFontSize=22,
+                    titleFontWeight="bold",
+                    titleColor="#fee440",
+                    titlePadding=20,
                 ),
             ),
             color=alt.Color("short_name:N", scale=color_scale, legend=None),
-            # เวลาเอาเมาส์ชี้ ยังคงแสดงชื่อเต็ม + จำนวนจุดเสี่ยง
             tooltip=[
                 alt.Tooltip("status_detail:N", title="สถานะเต็ม"),
                 alt.Tooltip("count:Q", title="จำนวนจุดเสี่ยง"),
             ],
         )
-        .properties(height=420)
+        .properties(height=480)
     )
 
     text = (
         alt.Chart(status_counts)
-        .mark_text(dy=-10, fontSize=18, fontWeight="bold", color="white")
+        .mark_text(dy=-14, fontSize=22, fontWeight="bold", color="#ffffff")
         .encode(
             x=alt.X("short_name:N", sort="-y"),
             y=alt.Y("count:Q"),
