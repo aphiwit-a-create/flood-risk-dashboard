@@ -1,5 +1,6 @@
 import streamlit as st
 import pandas as pd
+import altair as alt
 from sklearn.model_selection import train_test_split
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
@@ -88,7 +89,32 @@ if page == "แดชบอร์ดภาพรวม":
     st.map(map_df, latitude="lat", longitude="lon", size=20, color="#ff4b4b")
 
     st.subheader("จำนวนจุดเสี่ยงแยกตามสถานะ")
-    st.bar_chart(filtered_df["status_detail"].value_counts())
+    status_counts = filtered_df["status_detail"].value_counts().reset_index()
+    status_counts.columns = ["status_detail", "count"]
+
+    color_scale = alt.Scale(
+        domain=[
+            "แก้ไขแล้วเสร็จ",
+            "แก้ไขแล้วเสร็จบางส่วน",
+            "อยู่ระหว่างดำเนินการแก้ไข",
+            "มีมาตรการเร่งด่วน",
+            "พื้นที่เอกชนหรือหน่วยงานราชการ",
+        ],
+        range=["#2ecc71", "#3498db", "#f39c12", "#e74c3c", "#95a5a6"],
+    )
+
+    chart = (
+        alt.Chart(status_counts)
+        .mark_bar()
+        .encode(
+            x=alt.X("status_detail:N", title="สถานะ", sort="-y", axis=alt.Axis(labelAngle=-30)),
+            y=alt.Y("count:Q", title="จำนวนจุดเสี่ยง"),
+            color=alt.Color("status_detail:N", scale=color_scale, legend=None),
+            tooltip=["status_detail", "count"],
+        )
+        .properties(height=350)
+    )
+    st.altair_chart(chart, use_container_width=True)
 
     st.subheader("ตารางรายละเอียด")
     st.dataframe(
