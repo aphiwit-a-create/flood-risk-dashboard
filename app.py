@@ -10,6 +10,29 @@ from sklearn.metrics import accuracy_score
 
 st.set_page_config(page_title="ระบบติดตามและทำนายจุดเสี่ยงน้ำท่วม", layout="wide")
 
+st.markdown(
+    """
+    <style>
+    [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
+        font-size: 24px !important;
+        font-weight: bold !important;
+    }
+    [data-testid="stSidebar"] .stRadio label p {
+        font-size: 20px !important;
+    }
+    [data-testid="stMetricLabel"] p {
+        font-size: 20px !important;
+        font-weight: bold !important;
+    }
+    [data-testid="stMetricValue"] div {
+        font-size: 48px !important;
+        font-weight: bold !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 @st.cache_data
 def load_data():
     return pd.read_csv("flood_risk_clean.csv")
