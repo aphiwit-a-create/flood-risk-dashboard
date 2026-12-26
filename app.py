@@ -89,17 +89,28 @@ if page == "แดชบอร์ดภาพรวม":
     st.map(map_df, latitude="lat", longitude="lon", size=20, color="#ff006e")
 
     st.subheader("จำนวนจุดเสี่ยงแยกตามสถานะ")
+
+    # ย่อชื่อสถานะให้สั้นลง จะได้วางตรงแนวนอนไม่เบียดกัน
+    short_labels = {
+        "แก้ไขแล้วเสร็จ": "แก้ไขแล้วเสร็จ",
+        "แก้ไขแล้วเสร็จบางส่วน": "เสร็จบางส่วน",
+        "อยู่ระหว่างดำเนินการแก้ไข": "กำลังดำเนินการ",
+        "มีมาตรการเร่งด่วน": "มาตรการเร่งด่วน",
+        "พื้นที่เอกชนหรือหน่วยงานราชการ": "เอกชน/ราชการ",
+    }
+
     status_counts = filtered_df["status_detail"].value_counts().reset_index()
     status_counts.columns = ["status_detail", "count"]
+    status_counts["short_name"] = status_counts["status_detail"].map(short_labels).fillna(status_counts["status_detail"])
 
     # โทนสี Cyberpunk / Neon
     color_scale = alt.Scale(
         domain=[
             "แก้ไขแล้วเสร็จ",
-            "แก้ไขแล้วเสร็จบางส่วน",
-            "อยู่ระหว่างดำเนินการแก้ไข",
-            "มีมาตรการเร่งด่วน",
-            "พื้นที่เอกชนหรือหน่วยงานราชการ",
+            "เสร็จบางส่วน",
+            "กำลังดำเนินการ",
+            "มาตรการเร่งด่วน",
+            "เอกชน/ราชการ",
         ],
         range=["#00f5d4", "#7b2cbf", "#ff006e", "#fee440", "#4361ee"],
     )
@@ -109,14 +120,14 @@ if page == "แดชบอร์ดภาพรวม":
         .mark_bar()
         .encode(
             x=alt.X(
-                "status_detail:N",
+                "short_name:N",
                 title="สถานะ",
                 sort="-y",
                 axis=alt.Axis(
-                    labelAngle=-20,
-                    labelLimit=350,
-                    labelFontSize=16,
-                    titleFontSize=18,
+                    labelAngle=0,        # ปรับเป็น 0 ให้ตัวหนังสือตรง ไม่เอียง
+                    labelLimit=300,
+                    labelFontSize=17,    # ขนาดตัวหนังสือใต้แท่ง
+                    titleFontSize=19,
                     titlePadding=15,
                 ),
             ),
@@ -129,8 +140,12 @@ if page == "แดชบอร์ดภาพรวม":
                     titlePadding=15,
                 ),
             ),
-            color=alt.Color("status_detail:N", scale=color_scale, legend=None),
-            tooltip=["status_detail", "count"],
+            color=alt.Color("short_name:N", scale=color_scale, legend=None),
+            # เวลาเอาเมาส์ชี้ ยังคงแสดงชื่อเต็ม + จำนวนจุดเสี่ยง
+            tooltip=[
+                alt.Tooltip("status_detail:N", title="สถานะเต็ม"),
+                alt.Tooltip("count:Q", title="จำนวนจุดเสี่ยง"),
+            ],
         )
         .properties(height=420)
     )
@@ -139,7 +154,7 @@ if page == "แดชบอร์ดภาพรวม":
         alt.Chart(status_counts)
         .mark_text(dy=-10, fontSize=18, fontWeight="bold", color="white")
         .encode(
-            x=alt.X("status_detail:N", sort="-y"),
+            x=alt.X("short_name:N", sort="-y"),
             y=alt.Y("count:Q"),
             text=alt.Text("count:Q"),
         )
