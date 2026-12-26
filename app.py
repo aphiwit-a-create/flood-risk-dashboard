@@ -86,12 +86,13 @@ if page == "แดชบอร์ดภาพรวม":
 
     st.subheader("แผนที่ตำแหน่งจุดเสี่ยง")
     map_df = filtered_df[["lat", "lon"]].dropna()
-    st.map(map_df, latitude="lat", longitude="lon", size=20, color="#ff4b4b")
+    st.map(map_df, latitude="lat", longitude="lon", size=20, color="#ff006e")
 
     st.subheader("จำนวนจุดเสี่ยงแยกตามสถานะ")
     status_counts = filtered_df["status_detail"].value_counts().reset_index()
     status_counts.columns = ["status_detail", "count"]
 
+    # โทนสี Cyberpunk / Neon
     color_scale = alt.Scale(
         domain=[
             "แก้ไขแล้วเสร็จ",
@@ -103,7 +104,7 @@ if page == "แดชบอร์ดภาพรวม":
         range=["#00f5d4", "#7b2cbf", "#ff006e", "#fee440", "#4361ee"],
     )
 
-    chart = (
+    bars = (
         alt.Chart(status_counts)
         .mark_bar()
         .encode(
@@ -111,15 +112,40 @@ if page == "แดชบอร์ดภาพรวม":
                 "status_detail:N",
                 title="สถานะ",
                 sort="-y",
-                axis=alt.Axis(labelAngle=-20, labelLimit=300),
+                axis=alt.Axis(
+                    labelAngle=-20,
+                    labelLimit=350,
+                    labelFontSize=16,
+                    titleFontSize=18,
+                    titlePadding=15,
+                ),
             ),
-            y=alt.Y("count:Q", title="จำนวนจุดเสี่ยง"),
+            y=alt.Y(
+                "count:Q",
+                title="จำนวนจุดเสี่ยง",
+                axis=alt.Axis(
+                    labelFontSize=16,
+                    titleFontSize=18,
+                    titlePadding=15,
+                ),
+            ),
             color=alt.Color("status_detail:N", scale=color_scale, legend=None),
             tooltip=["status_detail", "count"],
         )
-        .properties(height=380)
+        .properties(height=420)
     )
-    st.altair_chart(chart, use_container_width=True)
+
+    text = (
+        alt.Chart(status_counts)
+        .mark_text(dy=-10, fontSize=18, fontWeight="bold", color="white")
+        .encode(
+            x=alt.X("status_detail:N", sort="-y"),
+            y=alt.Y("count:Q"),
+            text=alt.Text("count:Q"),
+        )
+    )
+
+    st.altair_chart(bars + text, use_container_width=True)
 
     st.subheader("ตารางรายละเอียด")
     st.dataframe(
