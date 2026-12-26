@@ -107,12 +107,17 @@ if page == "แดชบอร์ดภาพรวม":
         alt.Chart(status_counts)
         .mark_bar()
         .encode(
-            x=alt.X("status_detail:N", title="สถานะ", sort="-y", axis=alt.Axis(labelAngle=-30)),
+            x=alt.X(
+                "status_detail:N",
+                title="สถานะ",
+                sort="-y",
+                axis=alt.Axis(labelAngle=-20, labelLimit=300),
+            ),
             y=alt.Y("count:Q", title="จำนวนจุดเสี่ยง"),
             color=alt.Color("status_detail:N", scale=color_scale, legend=None),
             tooltip=["status_detail", "count"],
         )
-        .properties(height=350)
+        .properties(height=380)
     )
     st.altair_chart(chart, use_container_width=True)
 
